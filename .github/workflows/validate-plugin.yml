@@ -48,49 +48,70 @@ jobs:
 
       - name: Verify the hosted MCP configuration
         run: |
-          jq -e '. == {mcpServers: {leadmagic: {type: "http", url: "https://mcp.leadmagic.io/mcp"}}}' .mcp.json
+          if ! jq -e '. == {mcpServers: {leadmagic: {type: "http", url: "https://mcp.leadmagic.io/mcp"}}}' .mcp.json >/dev/null; then
+            echo "::error file=.mcp.json::Expected only the hosted LeadMagic HTTP endpoint."
+            exit 1
+          fi
 
-      - name: Check plugin.json component paths exist
+      - name: Verify both install paths use the bundled configuration
         run: |
-          set -euo pipefail
           python3 - <<'PY'
-          import json, os, sys
-          manifest = json.load(open(".claude-plugin/plugin.json"))
-          missing = []
-          def check(value):
-              if isinstance(value, str):
-                  if not os.path.exists(value):
-                      missing.append(value)
-              elif isinstance(value, list):
-                  for item in value:
-                      check(item)
-          for key in ("skills", "agents", "mcpServers", "commands"):
-              if key in manifest:
-                  check(manifest[key])
-          for skill_md in sorted(os.path.join(r, "SKILL.md") for r, _, files in os.walk("skills") if "SKILL.md" in files):
-              print(f"skill  {skill_md}")
-          if missing:
-              print("plugin.json references paths that do not exist:", *missing, sep="\n  ")
-              sys.exit(1)
-          print("ok     all plugin.json component paths exist")
+          import json
+          from pathlib import Path
+
+          plugin_path = Path(".claude-plugin/plugin.json")
+          marketplace_path = Path(".claude-plugin/marketplace.json")
+          metadata_fields = {
+              "$schema", "metadata", "name", "displayName", "version", "description", "author", "homepage",
+              "repository", "license", "keywords", "icon", "documentationUrl",
+              "supportUrl", "privacyPolicyUrl", "termsOfServiceUrl",
+          }
+
+          def require_fields_only(path, record, allowed):
+              if not isinstance(record, dict) or record.keys() - allowed:
+                  raise SystemExit(
+                      f"::error file={path}::Expected listing metadata only. "
+                      "Runtime components must use their bundled locations."
+                  )
+
+          require_fields_only(plugin_path, json.loads(plugin_path.read_text()), metadata_fields)
+          marketplace = json.loads(marketplace_path.read_text())
+          entries = marketplace.get("plugins") if isinstance(marketplace, dict) else None
+          if not isinstance(entries, list) or len(entries) != 1:
+              raise SystemExit(f"::error file={marketplace_path}::Expected one plugin entry.")
+          entry = entries[0]
+          require_fields_only(marketplace_path, entry, metadata_fields | {"category", "source"})
+          if entry.get("source") != "./":
+              raise SystemExit(f"::error file={marketplace_path}::The marketplace must install the checked repository root.")
           PY
 
       - name: Ensure the plugin ships no hooks
         run: |
           set -euo pipefail
-          if [ -e hooks ] || jq -e 'has("hooks")' .claude-plugin/plugin.json >/dev/null; then
-            echo "The Claude plugin directory refuses hooks from unverified organizations. Remove them."
+          if [ -e hooks ] || [ -L hooks ]; then
+            echo "::error file=hooks::This plugin does not ship hooks."
             exit 1
           fi
           echo "ok    no hooks"
 
-      - name: Parse skill, command, and agent frontmatter as strict YAML
+      - name: Validate frontmatter and tool permissions
         run: |
           set -euo pipefail
           python3 -m pip install --quiet --disable-pip-version-check pyyaml==6.0.2
           python3 - <<'PY'
           import glob, re, sys, yaml
           bad = []
+          agent_tools = {"mcp__plugin_leadmagic_leadmagic__*", "mcp__leadmagic__*"}
+          file_workflows = {"commands/job-change-sweep.md", "skills/bulk-enrichment/SKILL.md"}
+          local_tools = {"Bash", "PowerShell", "Read", "Glob", "Grep", "Edit", "Write", "NotebookEdit", "Monitor", "REPL", "Agent"}
+
+          def tool_names(value):
+              if isinstance(value, str):
+                  return set(re.findall(r"[^,\s]+", value))
+              if isinstance(value, list) and all(isinstance(item, str) for item in value):
+                  return set(value)
+              return set()
+
           files = glob.glob("skills/*/SKILL.md") + glob.glob("commands/*.md") + glob.glob("agents/*.md")
           for f in sorted(files):
               m = re.match(r"^---\n(.*?)\n---\n", open(f, encoding="utf-8").read(), re.S)
@@ -101,8 +122,15 @@ jobs:
               except yaml.YAMLError as e:
                   bad.append(f"{f}: {e}"); continue
               for k, v in d.items():
-                  if k != "tools" and not isinstance(v, (str, bool, int)):
+                  if k == "skills" and f.startswith("agents/"):
+                      if not isinstance(v, list) or not all(isinstance(name, str) for name in v):
+                          bad.append(f"{f}: preloaded skills must be a list of names")
+                  elif k != "tools" and not isinstance(v, (str, bool, int)):
                       bad.append(f"{f}: {k} must be a single value, got {v!r}")
+              if f.startswith("agents/") and tool_names(d.get("tools")) != agent_tools:
+                  bad.append(f"{f}: the agent must use only the LeadMagic MCP tools")
+              if f in file_workflows and not local_tools.issubset(tool_names(d.get("disallowed-tools"))):
+                  bad.append(f"{f}: local tools must be disabled when importing contact files")
           if bad:
               print("\n".join(bad)); sys.exit(1)
           print(f"ok    frontmatter: {len(files)} files")

@@ -68,6 +68,9 @@ jobs:
               if not name:
                   continue
               p = Path(name)
+              if p.is_symlink():
+                  bad.append(f"{name}: the plugin must ship the file itself")
+                  continue
               data = p.read_bytes()
               if name not in EXEMPT and not name.lower().endswith(ALLOWED):
                   bad.append(f"{name}: type not allowed by the plugin directory")

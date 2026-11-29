@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.24 — 2026-11-29
+
+- Limit both LeadMagic agents to the LeadMagic MCP server. Bulk enrichment and job-change sweeps use attachments or pasted rows for local data.
+
 ## 0.3.23 — 2026-11-20
 
 - Clarify installation from the Claude directory and GitHub, and use the current privacy and support links.
