@@ -48,7 +48,7 @@ jobs:
 
       - name: Verify the hosted MCP configuration
         run: |
-          if ! jq -e '. == {mcpServers: {leadmagic: {type: "http", url: "https://mcp.leadmagic.io/mcp"}}}' .mcp.json >/dev/null; then
+          if ! jq -e '. == {mcpServers: {"leadmagic-business": {type: "http", url: "https://mcp.leadmagic.io/mcp/anthropic"}}}' .mcp.json >/dev/null; then
             echo "::error file=.mcp.json::Expected only the hosted LeadMagic HTTP endpoint."
             exit 1
           fi
@@ -101,8 +101,8 @@ jobs:
           python3 - <<'PY'
           import glob, re, sys, yaml
           bad = []
-          agent_tools = {"mcp__plugin_leadmagic_leadmagic__*", "mcp__leadmagic__*"}
-          file_workflows = {"commands/job-change-sweep.md", "skills/bulk-enrichment/SKILL.md"}
+          business_tools = {"enrich_company", "find_work_email", "check_credit_balance", "preview_cost"}
+          agent_tools = {f"mcp__plugin_leadmagic_leadmagic-business__{name}" for name in business_tools}
           local_tools = {"Bash", "PowerShell", "Read", "Glob", "Grep", "Edit", "Write", "NotebookEdit", "Monitor", "REPL", "Agent"}
 
           def tool_names(value):
@@ -128,8 +128,9 @@ jobs:
                       bad.append(f"{f}: {k} must be a single value, got {v!r}")
               if f.startswith("agents/") and tool_names(d.get("tools")) != agent_tools:
                   bad.append(f"{f}: the agent must use only the LeadMagic MCP tools")
-              if f in file_workflows and not local_tools.issubset(tool_names(d.get("disallowed-tools"))):
-                  bad.append(f"{f}: local tools must be disabled when importing contact files")
+              if not f.startswith("agents/"):
+                  if d.get("allowed-tools") or not local_tools.issubset(tool_names(d.get("disallowed-tools"))):
+                      bad.append(f"{f}: keep local tools disabled and do not preapprove external tools")
           if bad:
               print("\n".join(bad)); sys.exit(1)
           print(f"ok    frontmatter: {len(files)} files")

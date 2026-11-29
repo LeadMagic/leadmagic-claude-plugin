@@ -5,23 +5,27 @@
 		"email": "support@leadmagic.io"
 	},
 	"metadata": {
-		"description": "LeadMagic official Claude Code plugins for B2B enrichment and GTM workflows.",
-		"version": "0.3.25"
+		"description": "Company research and work-email tools published by LeadMagic Corporation.",
+		"version": "0.3.26"
 	},
 	"plugins": [
 		{
 			"name": "leadmagic",
 			"source": "./",
-			"description": "Official LeadMagic GTM plugin \u2014 hosted MCP, skills, agents, and credit-safe bulk workflows.",
-			"version": "0.3.25",
+			"description": "Research a company by domain, look up a named contact’s verified work email at that employer, and check LeadMagic credit costs and balance.",
+			"version": "0.3.26",
 			"author": {
 				"name": "LeadMagic Corporation",
 				"email": "support@leadmagic.io"
 			},
-			"homepage": "https://leadmagic.io/docs/mcp/introduction",
+			"homepage": "https://leadmagic.io",
 			"repository": "https://github.com/LeadMagic/leadmagic-claude-plugin",
 			"license": "MIT",
-			"keywords": ["leadmagic", "mcp", "gtm", "enrichment", "b2b"],
+			"keywords": [
+				"leadmagic",
+				"company-research",
+				"work-email"
+			],
 			"category": "productivity"
 		}
 	]
