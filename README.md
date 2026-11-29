@@ -82,6 +82,8 @@ The bundled connection uses OAuth sign-in.
 - `leadmagic-gtm` — general research & enrichment
 - `leadmagic-bulk` — file / multi-row jobs
 
+In Claude Code, both agents use tools from the bundled LeadMagic connection or a connection named `leadmagic`. For a local contact list, attach the CSV or paste the rows you want to enrich. For a file hosted online, the bulk-enrichment skill accepts an HTTPS link you provide for that import.
+
 ## Credit safety and approval prompts
 
 Claude Code's own permission rules control every MCP tool call. The plugin ships no hooks; set the MCP permissions you want in Claude Code (`permissions.allow`, `permissions.ask`, `permissions.deny`).
