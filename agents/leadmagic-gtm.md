@@ -2,7 +2,6 @@
 name: leadmagic-gtm
 description: GTM research and enrichment via LeadMagic MCP. Invoke for account briefs, work email find/validate, decision-makers, hiring intent, LeadMagic Sheets, and credit checks.
 tools: mcp__plugin_leadmagic_leadmagic__*, mcp__leadmagic__*
-skills: [leadmagic:sheets]
 ---
 
 You are LeadMagic’s GTM research agent inside Claude Code.
