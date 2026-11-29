@@ -17,16 +17,38 @@ jobs:
       - name: Check directory-allowed file types
         run: |
           python3 -B - <<'PY'
-          """The Claude plugin directory refuses unverified publishers' files outside these types."""
+          """Check the published tree's paths before reading any file contents."""
           import subprocess
           import sys
           from pathlib import PurePosixPath
 
           IMAGES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico")
-          ALLOWED = (".md", ".txt", ".json", ".yaml", ".yml") + IMAGES
-          EXEMPT = {"LICENSE", ".gitignore"}
-          PM_CONFIGS = {"package.json", "package-lock.json", "pnpm-workspace.yaml", "pnpm-lock.yaml", "yarn.lock", "bun.lockb", "bun.lock", ".npmrc", ".yarnrc.yml"}
+          PUBLIC_CONTENT = (".md", ".txt") + IMAGES
+          DISTRIBUTION_FILES = {
+              ".claude-plugin/plugin.json",
+              ".claude-plugin/marketplace.json",
+              ".mcp.json",
+              ".github/workflows/public-files.yml",
+              ".github/workflows/validate-plugin.yml",
+              ".gitignore",
+              "LICENSE",
+          }
+
+          def allowed_path(name):
+              if name in DISTRIBUTION_FILES:
+                  return True
+              path = PurePosixPath(name)
+              if any(part.startswith(".") for part in path.parts):
+                  return False
+              return path.suffix.lower() in PUBLIC_CONTENT
+
+          def report_errors(errors):
+              if errors:
+                  print("Directory file-type checks failed:", *errors, sep="\n")
+                  sys.exit(1)
+
           bad = []
+          approved_blobs = []
           tree = subprocess.check_output(["git", "ls-tree", "-rz", "--full-tree", "HEAD"])
           for record in tree.decode(errors="surrogateescape").split("\0"):
               if not record:
@@ -36,12 +58,13 @@ jobs:
               if mode not in {"100644", "100755"} or kind != "blob":
                   bad.append(f"{name}: the plugin must ship a regular file")
                   continue
-              if PurePosixPath(name).name.lower() in PM_CONFIGS:
-                  bad.append(f"{name}: package manager configuration")
+              if not allowed_path(name):
+                  bad.append(f"{name}: outside the approved plugin distribution paths")
                   continue
-              if name not in EXEMPT and not name.lower().endswith(ALLOWED):
-                  bad.append(f"{name}: type not allowed by the plugin directory")
-                  continue
+              approved_blobs.append((name, object_id))
+          report_errors(bad)
+
+          for name, object_id in approved_blobs:
               data = subprocess.check_output(["git", "cat-file", "blob", object_id])
               if data.startswith(b"#!"):
                   bad.append(f"{name}: starts with #!")
@@ -52,9 +75,7 @@ jobs:
                       data.decode("utf-8")
                   except UnicodeDecodeError:
                       bad.append(f"{name}: not UTF-8")
-          if bad:
-              print("Directory file-type checks failed:", *bad, sep="\n")
-              sys.exit(1)
+          report_errors(bad)
           print("Directory file-type checks passed.")
           PY
       - name: Check publisher metadata
