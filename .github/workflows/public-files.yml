@@ -18,6 +18,7 @@ jobs:
         run: |
           python3 -B - <<'PY'
           """Check the published tree's paths before reading any file contents."""
+          import hashlib
           import subprocess
           import sys
           from pathlib import PurePosixPath
@@ -27,6 +28,7 @@ jobs:
           DISTRIBUTION_FILES = {
               ".claude-plugin/plugin.json",
               ".claude-plugin/marketplace.json",
+              ".claude-plugin/icon.png",
               ".mcp.json",
               ".github/workflows/public-files.yml",
               ".github/workflows/validate-plugin.yml",
@@ -64,8 +66,13 @@ jobs:
               approved_blobs.append((name, object_id))
           report_errors(bad)
 
+          icon = ".claude-plugin/icon.png"
+          if icon not in {name for name, _ in approved_blobs}:
+              bad.append(f"{icon}: missing LeadMagic listing icon")
           for name, object_id in approved_blobs:
               data = subprocess.check_output(["git", "cat-file", "blob", object_id])
+              if name == icon and hashlib.sha256(data).hexdigest() != "47ddf8fa068f22c6703d925fb6eff6242a23a674c6e9a079321f8000eb71bf0a":
+                  bad.append(f"{icon}: expected the reviewed 512 × 512 brand image from leadmagic.io/icon-512.png")
               if data.startswith(b"#!"):
                   bad.append(f"{name}: starts with #!")
               if not name.lower().endswith(IMAGES):
