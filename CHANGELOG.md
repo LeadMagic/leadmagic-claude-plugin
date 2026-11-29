@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.25 — 2026-11-29
+
+- CI checks filenames and Git entry types before reading approved files from the release commit.
+- The two MCP-only agents carry their Sheets guidance directly.
+
 ## 0.3.24 — 2026-11-29
 
 - Limit both LeadMagic agents to the LeadMagic MCP server. Bulk enrichment and job-change sweeps use attachments or pasted rows for local data.

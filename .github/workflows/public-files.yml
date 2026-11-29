@@ -14,21 +14,66 @@ jobs:
           persist-credentials: false
       # Checks live inline: the plugin directory refuses script files from unverified publishers.
       # Credential leaks are covered by GitHub secret scanning and push protection.
+      - name: Check directory-allowed file types
+        run: |
+          python3 -B - <<'PY'
+          """The Claude plugin directory refuses unverified publishers' files outside these types."""
+          import subprocess
+          import sys
+          from pathlib import PurePosixPath
+
+          IMAGES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico")
+          ALLOWED = (".md", ".txt", ".json", ".yaml", ".yml") + IMAGES
+          EXEMPT = {"LICENSE", ".gitignore"}
+          PM_CONFIGS = {"package.json", "package-lock.json", "pnpm-workspace.yaml", "pnpm-lock.yaml", "yarn.lock", "bun.lockb", "bun.lock", ".npmrc", ".yarnrc.yml"}
+          bad = []
+          tree = subprocess.check_output(["git", "ls-tree", "-rz", "--full-tree", "HEAD"])
+          for record in tree.decode(errors="surrogateescape").split("\0"):
+              if not record:
+                  continue
+              entry, name = record.split("\t", 1)
+              mode, kind, object_id = entry.split()
+              if mode not in {"100644", "100755"} or kind != "blob":
+                  bad.append(f"{name}: the plugin must ship a regular file")
+                  continue
+              if PurePosixPath(name).name.lower() in PM_CONFIGS:
+                  bad.append(f"{name}: package manager configuration")
+                  continue
+              if name not in EXEMPT and not name.lower().endswith(ALLOWED):
+                  bad.append(f"{name}: type not allowed by the plugin directory")
+                  continue
+              data = subprocess.check_output(["git", "cat-file", "blob", object_id])
+              if data.startswith(b"#!"):
+                  bad.append(f"{name}: starts with #!")
+              if not name.lower().endswith(IMAGES):
+                  if b"\0" in data:
+                      bad.append(f"{name}: contains NUL bytes")
+                  try:
+                      data.decode("utf-8")
+                  except UnicodeDecodeError:
+                      bad.append(f"{name}: not UTF-8")
+          if bad:
+              print("Directory file-type checks failed:", *bad, sep="\n")
+              sys.exit(1)
+          print("Directory file-type checks passed.")
+          PY
       - name: Check publisher metadata
         run: |
           python3 -B - <<'PY'
           """Check that plugin, marketplace, and LICENSE name the same publisher and version."""
-          from pathlib import Path
           import json
           import re
+          import subprocess
           import sys
 
-          root = Path.cwd()
+          def published_text(path):
+              return subprocess.check_output(["git", "cat-file", "blob", f"HEAD:{path}"]).decode("utf-8")
+
           issues = []
           publisher = "LeadMagic Corporation"
           try:
-              plugin = json.loads((root / ".claude-plugin/plugin.json").read_text())
-              marketplace = json.loads((root / ".claude-plugin/marketplace.json").read_text())
+              plugin = json.loads(published_text(".claude-plugin/plugin.json"))
+              marketplace = json.loads(published_text(".claude-plugin/marketplace.json"))
               identities = [("plugin author", plugin.get("author", {}).get("name")),
                             ("marketplace owner", marketplace.get("owner", {}).get("name"))]
               entries = marketplace.get("plugins", [])
@@ -45,48 +90,12 @@ jobs:
                   issues.append("plugin product displayName must remain LeadMagic")
               if marketplace.get("metadata", {}).get("version") != plugin.get("version"):
                   issues.append("marketplace metadata version must match plugin.json")
-              if not re.search(r"^Copyright \(c\) \d{4} LeadMagic Corporation$", (root / "LICENSE").read_text(), re.M):
+              if not re.search(r"^Copyright \(c\) \d{4} LeadMagic Corporation$", published_text("LICENSE"), re.M):
                   issues.append("LICENSE copyright holder must be LeadMagic Corporation")
-          except (OSError, ValueError, TypeError, AttributeError):
+          except (OSError, subprocess.CalledProcessError, ValueError, TypeError, AttributeError):
               issues.append("publisher metadata could not be validated")
           if issues:
               print("Publisher metadata checks failed:", *issues, sep="\n")
               sys.exit(1)
           print("Publisher metadata checks passed.")
-          PY
-      - name: Check directory-allowed file types
-        run: |
-          python3 -B - <<'PY'
-          """The Claude plugin directory refuses unverified publishers' files outside these types."""
-          import subprocess, sys
-          from pathlib import Path
-          ALLOWED = (".md", ".txt", ".json", ".yaml", ".yml", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico")
-          EXEMPT = {"LICENSE", ".gitignore"}
-          PM_CONFIGS = {"package.json", "package-lock.json", "pnpm-workspace.yaml", "pnpm-lock.yaml", "yarn.lock", "bun.lockb", "bun.lock", ".npmrc", ".yarnrc.yml"}
-          bad = []
-          for name in subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0"):
-              if not name:
-                  continue
-              p = Path(name)
-              if p.is_symlink():
-                  bad.append(f"{name}: the plugin must ship the file itself")
-                  continue
-              data = p.read_bytes()
-              if name not in EXEMPT and not name.lower().endswith(ALLOWED):
-                  bad.append(f"{name}: type not allowed by the plugin directory")
-              if p.name in PM_CONFIGS:
-                  bad.append(f"{name}: package manager configuration")
-              if data.startswith(b"#!"):
-                  bad.append(f"{name}: starts with #!")
-              if not name.lower().endswith((".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico")):
-                  if b"\0" in data:
-                      bad.append(f"{name}: contains NUL bytes")
-                  try:
-                      data.decode("utf-8")
-                  except UnicodeDecodeError:
-                      bad.append(f"{name}: not UTF-8")
-          if bad:
-              print("Directory file-type checks failed:", *bad, sep="\n")
-              sys.exit(1)
-          print("Directory file-type checks passed.")
           PY

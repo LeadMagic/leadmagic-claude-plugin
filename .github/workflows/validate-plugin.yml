@@ -123,8 +123,7 @@ jobs:
                   bad.append(f"{f}: {e}"); continue
               for k, v in d.items():
                   if k == "skills" and f.startswith("agents/"):
-                      if not isinstance(v, list) or not all(isinstance(name, str) for name in v):
-                          bad.append(f"{f}: preloaded skills must be a list of names")
+                      bad.append(f"{f}: the directory does not accept agent skill preloads for this publisher")
                   elif k != "tools" and not isinstance(v, (str, bool, int)):
                       bad.append(f"{f}: {k} must be a single value, got {v!r}")
               if f.startswith("agents/") and tool_names(d.get("tools")) != agent_tools:
