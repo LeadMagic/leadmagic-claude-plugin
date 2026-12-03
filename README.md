@@ -11,7 +11,9 @@ In Claude Code, run:
 /plugin install leadmagic@leadmagic-plugins
 ```
 
-In Claude Code, run `/mcp`, select `plugin:leadmagic:leadmagic-business`, and choose **Authenticate** to sign in through your browser. When installing through Claude’s directory, connect LeadMagic on the plugin’s Connectors tab. The bundled `.mcp.json` points to the Streamable HTTP endpoint `https://mcp.leadmagic.io/mcp/anthropic`.
+In Claude Code, run `/mcp`, select `plugin:leadmagic:leadmagic-business`, and choose **Authenticate** to sign in through your browser. When installing through Claude’s directory, connect LeadMagic on the plugin’s Connectors tab.
+
+The bundled `.mcp.json` points to `https://mcp.leadmagic.io/mcp/anthropic`. After signing in, ask Claude to check your LeadMagic credit balance. This confirms the connection without using credits. [Claude setup and privacy](https://leadmagic.io/docs/mcp/setup#claude-setup-and-privacy)
 
 ## Using the plugin
 
@@ -44,4 +46,6 @@ Anyone whose contact information appears in LeadMagic can request access, correc
 
 To test this checkout in Claude Code, run `claude --plugin-dir .`. Run `claude plugin validate --strict .` and `claude plugin validate --strict --profile directory .` to validate the package locally.
 
-[LeadMagic support](https://leadmagic.io/docs/v1/support) · [Privacy Policy](https://leadmagic.io/legal/privacy) · [Terms of Service](https://leadmagic.io/legal/terms) · [License](LICENSE)
+Follow the [public content policy](PUBLICATION.md) when updating listing copy or examples.
+
+[MCP troubleshooting](https://leadmagic.io/docs/mcp/troubleshooting) · [LeadMagic support](https://leadmagic.io/docs/v1/support) · [Privacy Policy](https://leadmagic.io/legal/privacy) · [Terms of Service](https://leadmagic.io/legal/terms) · [License](LICENSE)
