@@ -65,9 +65,6 @@ jobs:
               "$schema", "metadata", "name", "displayName", "version", "description", "author", "homepage",
               "repository", "license", "keywords",
           }
-          directory_listing_fields = {
-              "icon", "documentationUrl", "supportUrl", "privacyPolicyUrl", "termsOfServiceUrl",
-          }
 
           def require_fields_only(path, record, allowed):
               if not isinstance(record, dict) or record.keys() - allowed:
@@ -76,9 +73,7 @@ jobs:
                       "Runtime components must use their bundled locations."
                   )
 
-          require_fields_only(
-              plugin_path, json.loads(plugin_path.read_text()), metadata_fields | directory_listing_fields
-          )
+          require_fields_only(plugin_path, json.loads(plugin_path.read_text()), metadata_fields)
           marketplace = json.loads(marketplace_path.read_text())
           entries = marketplace.get("plugins") if isinstance(marketplace, dict) else None
           if not isinstance(entries, list) or len(entries) != 1:
@@ -89,14 +84,15 @@ jobs:
               raise SystemExit(f"::error file={marketplace_path}::The marketplace must install the checked repository root.")
           PY
 
-      - name: Ensure the plugin ships no hooks
+      - name: Ensure the plugin ships no hooks or subagents
         run: |
           set -euo pipefail
-          if [ -e hooks ] || [ -L hooks ]; then
-            echo "::error file=hooks::This plugin does not ship hooks."
-            exit 1
-          fi
-          echo "ok    no hooks"
+          for component in hooks agents; do
+            if [ -e "$component" ] || [ -L "$component" ]; then
+              echo "::error file=$component::This plugin ships skills and commands without $component."
+              exit 1
+            fi
+          done
 
       - name: Validate frontmatter and tool permissions
         run: |
@@ -105,8 +101,6 @@ jobs:
           python3 - <<'PY'
           import glob, re, sys, yaml
           bad = []
-          business_tools = {"enrich_company", "find_work_email", "check_credit_balance", "preview_cost"}
-          agent_tools = {f"mcp__plugin_leadmagic_leadmagic-business__{name}" for name in business_tools}
           local_tools = {"Bash", "PowerShell", "Read", "Glob", "Grep", "Edit", "Write", "NotebookEdit", "Monitor", "REPL", "Agent"}
 
           def tool_names(value):
@@ -116,7 +110,7 @@ jobs:
                   return set(value)
               return set()
 
-          files = glob.glob("skills/*/SKILL.md") + glob.glob("commands/*.md") + glob.glob("agents/*.md")
+          files = glob.glob("skills/*/SKILL.md") + glob.glob("commands/*.md")
           for f in sorted(files):
               m = re.match(r"^---\n(.*?)\n---\n", open(f, encoding="utf-8").read(), re.S)
               if not m:
@@ -126,15 +120,10 @@ jobs:
               except yaml.YAMLError as e:
                   bad.append(f"{f}: {e}"); continue
               for k, v in d.items():
-                  if k == "skills" and f.startswith("agents/"):
-                      bad.append(f"{f}: the directory does not accept agent skill preloads for this publisher")
-                  elif k != "tools" and not isinstance(v, (str, bool, int)):
+                  if not isinstance(v, (str, bool, int)):
                       bad.append(f"{f}: {k} must be a single value, got {v!r}")
-              if f.startswith("agents/") and tool_names(d.get("tools")) != agent_tools:
-                  bad.append(f"{f}: the agent must use only the LeadMagic MCP tools")
-              if not f.startswith("agents/"):
-                  if d.get("allowed-tools") or not local_tools.issubset(tool_names(d.get("disallowed-tools"))):
-                      bad.append(f"{f}: keep local tools disabled and do not preapprove external tools")
+              if d.get("allowed-tools") or not local_tools.issubset(tool_names(d.get("disallowed-tools"))):
+                  bad.append(f"{f}: keep local tools disabled and do not preapprove external tools")
           if bad:
               print("\n".join(bad)); sys.exit(1)
           print(f"ok    frontmatter: {len(files)} files")
