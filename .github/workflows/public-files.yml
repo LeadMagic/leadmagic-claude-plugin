@@ -1,9 +1,15 @@
 name: Public file safety
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   public-files:
     runs-on: ubuntu-latest
@@ -23,8 +29,10 @@ jobs:
           import sys
           from pathlib import PurePosixPath
 
-          IMAGES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico")
+          IMAGES = (".png", ".jpg", ".jpeg", ".gif", ".webp")
           PUBLIC_CONTENT = (".md", ".txt") + IMAGES
+          MAX_FILES = 512
+          MAX_TEXT_BYTES = 256 * 1024
           DISTRIBUTION_FILES = {
               ".claude-plugin/plugin.json",
               ".claude-plugin/marketplace.json",
@@ -57,13 +65,15 @@ jobs:
                   continue
               entry, name = record.split("\t", 1)
               mode, kind, object_id = entry.split()
-              if mode not in {"100644", "100755"} or kind != "blob":
-                  bad.append(f"{name}: the plugin must ship a regular file")
+              if mode != "100644" or kind != "blob":
+                  bad.append(f"{name}: the plugin must ship a regular, non-executable file")
                   continue
               if not allowed_path(name):
                   bad.append(f"{name}: outside the approved plugin distribution paths")
                   continue
               approved_blobs.append((name, object_id))
+          if len(approved_blobs) > MAX_FILES:
+              bad.append(f"the plugin can contain at most {MAX_FILES} files")
           report_errors(bad)
 
           icon = ".claude-plugin/icon.png"
@@ -76,6 +86,8 @@ jobs:
               if data.startswith(b"#!"):
                   bad.append(f"{name}: starts with #!")
               if not name.lower().endswith(IMAGES):
+                  if len(data) >= MAX_TEXT_BYTES:
+                      bad.append(f"{name}: must be smaller than 256 KiB")
                   if b"\0" in data:
                       bad.append(f"{name}: contains NUL bytes")
                   try:
@@ -102,6 +114,11 @@ jobs:
           try:
               plugin = json.loads(published_text(".claude-plugin/plugin.json"))
               marketplace = json.loads(published_text(".claude-plugin/marketplace.json"))
+              version = plugin.get("version")
+              if not isinstance(version, str) or not re.fullmatch(
+                  r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", version
+              ):
+                  issues.append("plugin.json must declare a stable MAJOR.MINOR.PATCH release version")
               identities = [("plugin author", plugin.get("author", {}).get("name")),
                             ("marketplace owner", marketplace.get("owner", {}).get("name"))]
               entries = marketplace.get("plugins", [])
@@ -109,14 +126,14 @@ jobs:
                   issues.append("marketplace must list exactly one LeadMagic plugin")
               for entry in entries:
                   identities.append(("marketplace plugin author", entry.get("author", {}).get("name")))
-                  if entry.get("version") != plugin.get("version"):
+                  if entry.get("version") != version:
                       issues.append("marketplace plugin version must match plugin.json")
               for label, name in identities:
                   if name != publisher:
                       issues.append(f"{label} must be {publisher}")
               if plugin.get("displayName") != "LeadMagic":
                   issues.append("plugin product displayName must remain LeadMagic")
-              if marketplace.get("metadata", {}).get("version") != plugin.get("version"):
+              if marketplace.get("metadata", {}).get("version") != version:
                   issues.append("marketplace metadata version must match plugin.json")
               if not re.search(r"^Copyright \(c\) \d{4} LeadMagic Corporation$", published_text("LICENSE"), re.M):
                   issues.append("LICENSE copyright holder must be LeadMagic Corporation")
