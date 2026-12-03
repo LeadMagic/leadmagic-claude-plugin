@@ -15,6 +15,8 @@ In Claude Code, run `/mcp`, select `plugin:leadmagic:leadmagic-business`, and ch
 
 The bundled `.mcp.json` points to `https://mcp.leadmagic.io/mcp/anthropic`. After signing in, ask Claude to check your LeadMagic credit balance. This confirms the connection without using credits. [Claude setup and privacy](https://leadmagic.io/docs/mcp/setup#claude-setup-and-privacy)
 
+If Claude Code shows an older tool list after an update, refresh the `leadmagic-plugins` marketplace and update the installed plugin in `/plugin`. Start a new session or run `/reload-plugins` to load the updated components. Reconnect LeadMagic under `/mcp` if prompted. For the Claude directory, confirm LeadMagic is installed under Customize → Plugins and reconnect it if needed. [Claude Code plugin management](https://code.claude.com/docs/en/plugins/cli-reference) · [Claude directory help](https://support.claude.com/en/articles/14328846-browse-skills-connectors-and-plugins-in-one-directory)
+
 ## Using the plugin
 
 | Command | Input | Result |
@@ -44,8 +46,6 @@ Anyone whose contact information appears in LeadMagic can request access, correc
 
 ## Development and support
 
-To test this checkout in Claude Code, run `claude --plugin-dir .`. Run `claude plugin validate --strict .` and `claude plugin validate --strict --profile directory .` to validate the package locally.
-
-Follow the [public content policy](PUBLICATION.md) when updating listing copy or examples.
+Follow the [contributor guide](CONTRIBUTING.md) for local validation, the required GitHub checks, and troubleshooting. Use the [publication guide](PUBLICATION.md) to release an update to the GitHub marketplace or the Claude directory. Changes to listing copy and examples follow the publication guide’s public content policy.
 
 [MCP troubleshooting](https://leadmagic.io/docs/mcp/troubleshooting) · [LeadMagic support](https://leadmagic.io/docs/v1/support) · [Privacy Policy](https://leadmagic.io/legal/privacy) · [Terms of Service](https://leadmagic.io/legal/terms) · [License](LICENSE)

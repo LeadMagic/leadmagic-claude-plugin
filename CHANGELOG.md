@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Run both strict Claude Code validators in CI. Check the published component list, manifest identity, privacy link, and file constraints.
+- Document contributor validation and the separate GitHub marketplace and Claude directory publication paths.
+
 ## 0.3.29 — 2026-12-03
 
 - Declare the privacy policy URL in the plugin manifest for the Claude directory listing.
