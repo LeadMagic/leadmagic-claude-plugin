@@ -6,19 +6,19 @@
 	},
 	"metadata": {
 		"description": "Company research and work-email tools published by LeadMagic Corporation.",
-		"version": "0.3.26"
+		"version": "0.3.27"
 	},
 	"plugins": [
 		{
 			"name": "leadmagic",
 			"source": "./",
 			"description": "Research a company by domain, look up a named contact’s verified work email at that employer, and check LeadMagic credit costs and balance.",
-			"version": "0.3.26",
+			"version": "0.3.27",
 			"author": {
 				"name": "LeadMagic Corporation",
 				"email": "support@leadmagic.io"
 			},
-			"homepage": "https://leadmagic.io",
+			"homepage": "https://github.com/LeadMagic/leadmagic-claude-plugin#readme",
 			"repository": "https://github.com/LeadMagic/leadmagic-claude-plugin",
 			"license": "MIT",
 			"keywords": [
