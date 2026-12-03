@@ -11,7 +11,7 @@ In Claude Code, run:
 /plugin install leadmagic@leadmagic-plugins
 ```
 
-Connect the bundled `leadmagic-business` server and complete the browser sign-in. Its Streamable HTTP endpoint is `https://mcp.leadmagic.io/mcp/anthropic`. When installing through Claude’s directory, connect the server on the plugin’s Connectors tab.
+In Claude Code, run `/mcp`, select `plugin:leadmagic:leadmagic-business`, and choose **Authenticate** to sign in through your browser. When installing through Claude’s directory, connect LeadMagic on the plugin’s Connectors tab. The bundled `.mcp.json` points to the Streamable HTTP endpoint `https://mcp.leadmagic.io/mcp/anthropic`.
 
 ## Using the plugin
 

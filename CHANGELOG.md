@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.27 — 2026-12-03
+
+- Link Claude Code’s plugin homepage to the installation guide and clarify how to connect the bundled server.
+- Document the directory’s repository-root path and check that its listing fields appear only in the plugin manifest.
+
 ## 0.3.26 — 2026-11-29
 
 - Use the dedicated business-data endpoint for company research, verified work email at a named employer, pricing previews, and account credit balances.
