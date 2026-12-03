@@ -21,7 +21,7 @@ In Claude Code, run `/mcp`, select `plugin:leadmagic:leadmagic-business`, and ch
 | `/leadmagic:find-work-email` | A person’s first name, last name, and employer domain | A verified work address at that domain, when available |
 | `/leadmagic:check-credits` | None | The signed-in account’s credit balance |
 
-The account research and contact lookup skills can also be invoked by describing the task. The `leadmagic-gtm` agent uses the bundled connection in Claude Code. The server offers four tools:
+Describe the task to use the account research or contact lookup skill. The bundled connection provides four tools:
 
 | Tool | Input |
 | --- | --- |
@@ -44,4 +44,4 @@ Anyone whose contact information appears in LeadMagic can request access, correc
 
 To test this checkout in Claude Code, run `claude --plugin-dir .`. Run `claude plugin validate --strict .` and `claude plugin validate --strict --profile directory .` to validate the package locally.
 
-[LeadMagic support](https://leadmagic.io/docs/v1/support) · [Terms of Service](https://leadmagic.io/legal/terms) · [License](LICENSE)
+[LeadMagic support](https://leadmagic.io/docs/v1/support) · [Privacy Policy](https://leadmagic.io/legal/privacy) · [Terms of Service](https://leadmagic.io/legal/terms) · [License](LICENSE)

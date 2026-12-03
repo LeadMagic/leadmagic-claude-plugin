@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.28 — 2026-12-03
+
+- Keep documentation, support, privacy, and terms links in the README.
+- Use the existing commands and skills for company research, work email lookup, and credit checks. Remove the subagent that depended on Claude Code tool identifiers.
+
 ## 0.3.27 — 2026-12-03
 
 - Link Claude Code’s plugin homepage to the installation guide and clarify how to connect the bundled server.

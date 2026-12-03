@@ -4,7 +4,7 @@
 
 Use `LeadMagic/leadmagic-claude-plugin` as the repository and leave the plugin path blank. The plugin lives at the repository root. The GitHub marketplace also installs that root, which contains the bundled MCP configuration.
 
-Keep the documentation, support, privacy, and terms URLs in `.claude-plugin/plugin.json` for the directory listing. The portal can flag these as informational because Claude Code ignores them when loading the plugin. Set the listing image in the directory using the bundled LeadMagic PNG. [Claude Code manifest reference](https://code.claude.com/docs/en/plugins/manifest-reference#directory-listing-fields)
+The directory uses the README for the listing description. Keep the installation guide, support, privacy, and terms links there. [Anthropic plugin submission checklist](https://claude.com/docs/plugins/pre-submission-checklist#readme-and-license)
 
 ## Content guidelines
 
