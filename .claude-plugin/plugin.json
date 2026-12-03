@@ -1,7 +1,7 @@
 {
 	"name": "leadmagic",
 	"displayName": "LeadMagic",
-	"version": "0.3.28",
+	"version": "0.3.29",
 	"description": "Research a company by domain, look up a named contact’s verified work email at that employer, and check LeadMagic credit costs and balance.",
 	"author": {
 		"name": "LeadMagic Corporation",
@@ -9,6 +9,7 @@
 		"url": "https://leadmagic.io"
 	},
 	"homepage": "https://github.com/LeadMagic/leadmagic-claude-plugin#readme",
+	"privacyPolicyUrl": "https://leadmagic.io/legal/privacy",
 	"repository": "https://github.com/LeadMagic/leadmagic-claude-plugin",
 	"license": "MIT",
 	"keywords": [
