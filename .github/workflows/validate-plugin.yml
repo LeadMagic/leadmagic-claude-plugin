@@ -12,9 +12,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  # GitHub never re-creates a cancelled run, so only PR runs are cancelled.
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
   run:
@@ -25,6 +24,8 @@ jobs:
     name: Validate plugin
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      CLAUDE_CODE_VERSION: '2.1.335'
 
     steps:
       - name: Checkout repository
@@ -73,15 +74,22 @@ jobs:
                       "Runtime components must use their bundled locations."
                   )
 
-          require_fields_only(
-              plugin_path, json.loads(plugin_path.read_text()), metadata_fields | {"privacyPolicyUrl"}
-          )
+          plugin = json.loads(plugin_path.read_text())
+          require_fields_only(plugin_path, plugin, metadata_fields | {"privacyPolicyUrl"})
+          if plugin.get("name") != "leadmagic":
+              raise SystemExit(f"::error file={plugin_path}::Expected the published leadmagic plugin name.")
+          if plugin.get("privacyPolicyUrl") != "https://leadmagic.io/legal/privacy":
+              raise SystemExit(f"::error file={plugin_path}::Expected the published LeadMagic privacy policy URL.")
           marketplace = json.loads(marketplace_path.read_text())
-          entries = marketplace.get("plugins") if isinstance(marketplace, dict) else None
+          if not isinstance(marketplace, dict) or marketplace.get("name") != "leadmagic-plugins":
+              raise SystemExit(f"::error file={marketplace_path}::Expected the published leadmagic-plugins marketplace name.")
+          entries = marketplace.get("plugins")
           if not isinstance(entries, list) or len(entries) != 1:
               raise SystemExit(f"::error file={marketplace_path}::Expected one plugin entry.")
           entry = entries[0]
           require_fields_only(marketplace_path, entry, metadata_fields | {"category", "source"})
+          if entry.get("name") != plugin["name"]:
+              raise SystemExit(f"::error file={marketplace_path}::The marketplace entry must use the manifest plugin name.")
           if entry.get("source") != "./":
               raise SystemExit(f"::error file={marketplace_path}::The marketplace must install the checked repository root.")
           PY
@@ -104,6 +112,13 @@ jobs:
           import glob, re, sys, yaml
           bad = []
           local_tools = {"Bash", "PowerShell", "Read", "Glob", "Grep", "Edit", "Write", "NotebookEdit", "Monitor", "REPL", "Agent"}
+          expected = {
+              "commands/check-credits.md",
+              "commands/find-work-email.md",
+              "commands/research-company.md",
+              "skills/account-research/SKILL.md",
+              "skills/contact-lookup/SKILL.md",
+          }
 
           def tool_names(value):
               if isinstance(value, str):
@@ -112,7 +127,11 @@ jobs:
                   return set(value)
               return set()
 
-          files = glob.glob("skills/*/SKILL.md") + glob.glob("commands/*.md")
+          files = set(glob.glob("skills/**/SKILL.md", recursive=True) + glob.glob("commands/**/*.md", recursive=True))
+          if missing := expected - files:
+              bad.append("Missing published commands or skills: " + ", ".join(sorted(missing)))
+          if extra := files - expected:
+              bad.append("Unexpected published commands or skills: " + ", ".join(sorted(extra)))
           for f in sorted(files):
               m = re.match(r"^---\n(.*?)\n---\n", open(f, encoding="utf-8").read(), re.S)
               if not m:
@@ -121,10 +140,13 @@ jobs:
                   d = yaml.safe_load(m.group(1))
               except yaml.YAMLError as e:
                   bad.append(f"{f}: {e}"); continue
+              if not isinstance(d, dict):
+                  bad.append(f"{f}: frontmatter must be a mapping")
+                  continue
               for k, v in d.items():
                   if not isinstance(v, (str, bool, int)):
                       bad.append(f"{f}: {k} must be a single value, got {v!r}")
-              if d.get("allowed-tools") or not local_tools.issubset(tool_names(d.get("disallowed-tools"))):
+              if "allowed-tools" in d or not local_tools.issubset(tool_names(d.get("disallowed-tools"))):
                   bad.append(f"{f}: keep local tools disabled and do not preapprove external tools")
           if bad:
               print("\n".join(bad)); sys.exit(1)
@@ -162,3 +184,22 @@ jobs:
               print("broken relative links:", *broken, sep="\n  ")
               sys.exit(1)
           PY
+
+      - name: Set up Node.js for the Claude Code validator
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.21.0'
+          package-manager-cache: false
+
+      - name: Run Claude Code and directory-profile validation
+        env:
+          CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1'
+        run: |
+          set -euo pipefail
+          validator_dir="$RUNNER_TEMP/leadmagic-claude-validator"
+          npm install --global --prefix "$validator_dir" --no-audit --no-fund \
+            --allow-scripts=@anthropic-ai/claude-code "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION"
+          export CLAUDE_CONFIG_DIR="$validator_dir/config"
+          "$validator_dir/bin/claude" --version
+          "$validator_dir/bin/claude" plugin validate --strict .
+          "$validator_dir/bin/claude" plugin validate --strict --profile directory .
