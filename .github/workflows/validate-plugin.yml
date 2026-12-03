@@ -73,7 +73,9 @@ jobs:
                       "Runtime components must use their bundled locations."
                   )
 
-          require_fields_only(plugin_path, json.loads(plugin_path.read_text()), metadata_fields)
+          require_fields_only(
+              plugin_path, json.loads(plugin_path.read_text()), metadata_fields | {"privacyPolicyUrl"}
+          )
           marketplace = json.loads(marketplace_path.read_text())
           entries = marketplace.get("plugins") if isinstance(marketplace, dict) else None
           if not isinstance(entries, list) or len(entries) != 1:

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.29 — 2026-12-03
+
+- Declare the privacy policy URL in the plugin manifest for the Claude directory listing.
+
 ## 0.3.28 — 2026-12-03
 
 - Keep documentation, support, privacy, and terms links in the README.
