@@ -11,7 +11,7 @@ In Claude Code, run:
 /plugin install leadmagic@leadmagic-plugins
 ```
 
-In Claude Code, run `/mcp`, select `plugin:leadmagic:leadmagic-business`, and choose **Authenticate** to sign in through your browser. When installing through Claude’s directory, connect LeadMagic on the plugin’s Connectors tab.
+In Claude Code, run `/mcp`, select `plugin:leadmagic:leadmagic`, and choose **Authenticate** to sign in through your browser. When installing through Claude’s directory, connect LeadMagic on the plugin’s Connectors tab.
 
 The bundled `.mcp.json` points to `https://mcp.leadmagic.io/mcp/anthropic`. After signing in, ask Claude to check your LeadMagic credit balance. This confirms the connection without using credits. [Claude setup and privacy](https://leadmagic.io/docs/mcp/setup#claude-setup-and-privacy)
 

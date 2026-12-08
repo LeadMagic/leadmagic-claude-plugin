@@ -1,6 +1,6 @@
 {
 	"mcpServers": {
-		"leadmagic-business": {
+		"leadmagic": {
 			"type": "http",
 			"url": "https://mcp.leadmagic.io/mcp/anthropic"
 		}
