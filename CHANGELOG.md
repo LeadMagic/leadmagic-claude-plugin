@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.30 — 2026-12-08
+
+- Name the bundled server `leadmagic` again, as in earlier releases, and refer to it as the LeadMagic connection. The endpoint and tools are unchanged.
+
 ## 0.3.29 — 2026-12-03
 
 - Declare the privacy policy URL in the plugin manifest for the Claude directory listing.
