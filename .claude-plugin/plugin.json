@@ -1,8 +1,8 @@
 {
 	"name": "leadmagic",
 	"displayName": "LeadMagic",
-	"version": "0.3.30",
-	"description": "Research a company by domain, look up a named contact’s verified work email at that employer, and check LeadMagic credit costs and balance.",
+	"version": "0.4.0",
+	"description": "B2B account research, verified contact enrichment, decision-maker discovery, hiring signals, bulk CSVs, and LeadMagic Tables over OAuth.",
 	"author": {
 		"name": "LeadMagic Corporation",
 		"email": "support@leadmagic.io",
@@ -15,8 +15,10 @@
 	"keywords": [
 		"leadmagic",
 		"b2b",
-		"company-research",
+		"account-research",
+		"contact-enrichment",
 		"work-email",
+		"tables",
 		"mcp"
 	]
 }

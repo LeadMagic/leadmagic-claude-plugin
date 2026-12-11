@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 — 2026-12-10
+
+- Connect the bundled MCP server directly to the full hosted LeadMagic endpoint (`https://mcp.leadmagic.io/mcp`) with workspace selection over browser OAuth.
+- Restore and expand commands (`research-company`, `find-work-email`, `validate-email`, `find-buyers`, `hiring-signals`, `enrich-sheet`, `check-credits`) and skills (`account-research`, `contact-lookup`, `leadmagic-tables`, `bulk-enrichment`).
+
 ## 0.3.30 — 2026-12-08
 
 - Name the bundled server `leadmagic` again, as in earlier releases, and refer to it as the LeadMagic connection. The endpoint and tools are unchanged.

@@ -48,7 +48,7 @@ jobs:
 
       - name: Verify the hosted MCP configuration
         run: |
-          if ! jq -e '. == {mcpServers: {"leadmagic": {type: "http", url: "https://mcp.leadmagic.io/mcp/anthropic"}}}' .mcp.json >/dev/null; then
+          if ! jq -e '. == {mcpServers: {"leadmagic": {type: "http", url: "https://mcp.leadmagic.io/mcp"}}}' .mcp.json >/dev/null; then
             echo "::error file=.mcp.json::Expected only the hosted LeadMagic HTTP endpoint."
             exit 1
           fi
