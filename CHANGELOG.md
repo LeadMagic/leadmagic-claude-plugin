@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 — 2026-12-14
+
+- Connect the bundled MCP server to the dedicated business-data and LeadMagic Tables endpoint (`https://mcp.leadmagic.io/mcp/anthropic`) over browser OAuth.
+- Emphasize LeadMagic Tables workflows (`leadmagic-tables` skill, `/leadmagic:enrich-sheet`, `/leadmagic:create-table`) alongside company firmographics (`enrich_company`), verified work email lookup (`find_work_email`), cost previews (`preview_cost`), and credit balance checks (`check_credit_balance`).
+- Remove personal-field tools and references so the plugin stays strictly scoped to business records and workspace tables.
+
 ## 0.4.0 — 2026-12-10
 
 - Connect the bundled MCP server directly to the full hosted LeadMagic endpoint (`https://mcp.leadmagic.io/mcp`) with workspace selection over browser OAuth.

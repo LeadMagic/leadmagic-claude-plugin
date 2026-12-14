@@ -1,8 +1,8 @@
 {
 	"name": "leadmagic",
 	"displayName": "LeadMagic",
-	"version": "0.4.0",
-	"description": "B2B account research, verified contact enrichment, decision-maker discovery, hiring signals, bulk CSVs, and LeadMagic Tables over OAuth.",
+	"version": "0.5.0",
+	"description": "Build, inspect, and enrich LeadMagic Tables, look up company firmographics, and find verified work emails over OAuth.",
 	"author": {
 		"name": "LeadMagic Corporation",
 		"email": "support@leadmagic.io",
@@ -14,11 +14,11 @@
 	"license": "MIT",
 	"keywords": [
 		"leadmagic",
+		"tables",
 		"b2b",
 		"account-research",
-		"contact-enrichment",
 		"work-email",
-		"tables",
+		"enrichment",
 		"mcp"
 	]
 }
