@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Run both strict Claude Code validators in CI. Check the published component list, manifest identity, privacy link, and file constraints.
+- Document contributor validation and the separate GitHub marketplace and Claude directory publication paths.
+
 ## 0.5.0 — 2026-12-14
 
 - Connect the bundled MCP server to the dedicated business-data and LeadMagic Tables endpoint (`https://mcp.leadmagic.io/mcp/anthropic`) over browser OAuth.
