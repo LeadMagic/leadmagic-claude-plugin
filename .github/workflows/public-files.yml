@@ -30,6 +30,7 @@ jobs:
               ".claude-plugin/marketplace.json",
               ".claude-plugin/icon.png",
               ".mcp.json",
+              ".github/dependabot.yml",
               ".github/workflows/public-files.yml",
               ".github/workflows/validate-plugin.yml",
               ".gitignore",
